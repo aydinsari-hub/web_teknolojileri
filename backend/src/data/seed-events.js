@@ -23,7 +23,7 @@ export const seedEvents = [
     title: "Siber Güvenlik ve Ağ Savunması Söyleşisi",
     category: "Söyleşi",
     capacity: 75,
-    date: "02-12-2026",
+    date: "29-12-2026",
     time: "13:30",
     location: "Merkezi Amfi 2",
     description:
