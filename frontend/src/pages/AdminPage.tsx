@@ -1,13 +1,28 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
+import { getErrorMessage } from "../api/client";
+import { useAuth } from "../context/AuthContext";
 import { useEvents } from "../context/EventsContext";
 import { formatDate } from "../utils/format-date";
 
 export default function AdminPage() {
-  const { events, deleteEvent } = useEvents();
+  const { events, loading, error, deleteEvent } = useEvents();
+  const { user } = useAuth();
+  const [actionError, setActionError] = useState("");
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
-  function handleDelete(id: string, title: string) {
-    if (window.confirm(`"${title}" silinsin mi?`)) {
-      deleteEvent(id);
+  async function handleDelete(id: string, title: string) {
+    if (deletingId) return;
+    if (!window.confirm(`"${title}" silinsin mi?`)) return;
+
+    setActionError("");
+    setDeletingId(id);
+    try {
+      await deleteEvent(id);
+    } catch (err) {
+      setActionError(getErrorMessage(err));
+    } finally {
+      setDeletingId(null);
     }
   }
 
@@ -18,7 +33,18 @@ export default function AdminPage() {
           + Yeni etkinlik
         </Link>
       </p>
-      {events.length === 0 ? (
+      {actionError && (
+        <p className="mesaj mesaj-hata" role="alert">
+          {actionError}
+        </p>
+      )}
+      {loading ? (
+        <p className="sonuc">Yükleniyor...</p>
+      ) : error ? (
+        <p className="mesaj mesaj-hata" role="alert">
+          {error}
+        </p>
+      ) : events.length === 0 ? (
         <p className="sonuc">Henüz etkinlik yok.</p>
       ) : (
         <table className="tablo">
@@ -31,29 +57,38 @@ export default function AdminPage() {
             </tr>
           </thead>
           <tbody>
-            {events.map((event) => (
-              <tr key={event.id}>
-                <td data-baslik="Etkinlik">{event.title}</td>
-                <td data-baslik="Tarih">{formatDate(event.date)}</td>
-                <td data-baslik="Kategori">{event.category}</td>
-                <td className="islemler" data-baslik="İşlemler">
-                  <Link className="buton" to={`/admin/${event.id}/edit`}>
-                    Düzenle
-                  </Link>
-                  <button
-                    type="button"
-                    className="buton buton-sil"
-                    onClick={() => handleDelete(event.id, event.title)}
-                  >
-                    Sil
-                  </button>
-                </td>
-              </tr>
-            ))}
+            {events.map((event) => {
+              const isOwner = user !== null && event.owner === user._id;
+              return (
+                <tr key={event._id}>
+                  <td data-baslik="Etkinlik">{event.title}</td>
+                  <td data-baslik="Tarih">{formatDate(event.date)}</td>
+                  <td data-baslik="Kategori">{event.category}</td>
+                  <td className="islemler" data-baslik="İşlemler">
+                    {isOwner ? (
+                      <>
+                        <Link className="buton" to={`/admin/${event._id}/edit`}>
+                          Düzenle
+                        </Link>
+                        <button
+                          type="button"
+                          className="buton buton-sil"
+                          disabled={deletingId === event._id}
+                          onClick={() => handleDelete(event._id, event.title)}
+                        >
+                          {deletingId === event._id ? "Siliniyor..." : "Sil"}
+                        </button>
+                      </>
+                    ) : (
+                      <span className="bilgi">Başkasına ait</span>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       )}
     </>
   );
 }
-

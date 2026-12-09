@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router-dom";
+import EventForm from "../components/forms/EventForm";
 import { useEvents } from "../context/EventsContext";
 import type { EventFormData } from "../types/campus-event";
-import EventForm from "../components/forms/EventForm";
 
 const emptyForm: EventFormData = {
   title: "",
@@ -21,11 +21,10 @@ export default function AddEventPage() {
     <EventForm
       initialData={emptyForm}
       submitText="Kaydet"
-      onSubmit={(data) => {
-        addEvent(data);
+      onSubmit={async (data) => {
+        await addEvent(data);
         navigate("/admin");
       }}
     />
   );
 }
-

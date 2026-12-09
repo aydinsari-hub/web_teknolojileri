@@ -32,6 +32,7 @@ Proje ayarları `.env` dosyası üzerinden yapılandırılır. `.env` dosyası g
 | `MONGODB_URI` | MongoDB bağlantı adresi | `mongodb://127.0.0.1:27017/kampus` |
 | `JWT_SECRET` | JWT imzalama ve doğrulama gizli anahtarı (zorunlu) | `degistirin-uzun-rastgele-bir-anahtar-yazin` |
 | `JWT_EXPIRES_IN` | JWT token geçerlilik süresi | `1h` |
+| `CORS_ORIGIN` | Tarayıcıdan izin verilen frontend adresi | `http://localhost:5173` |
 
 Örnek `.env` içeriği:
 ```env
@@ -39,6 +40,7 @@ PORT=3000
 MONGODB_URI=mongodb://127.0.0.1:27017/kampus
 JWT_SECRET=uzun-rastgele-gizli-anahtar
 JWT_EXPIRES_IN=1h
+CORS_ORIGIN=http://localhost:5173
 ```
 
 ## REST API Sözleşmesi

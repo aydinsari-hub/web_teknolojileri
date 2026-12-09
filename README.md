@@ -4,7 +4,7 @@ https://aydinsari-frontend-sqrszwi4x-ders6.vercel.app
 
 Bu depo, Web Teknolojileri ve Programlama dersi kapsamında geliştirilen **Kampüs Etkinlikleri** projesinin tüm ön yüz (Frontend) ve arka yüz (Backend) kodlarını içermektedir.
 
-- **Frontend:** React + TypeScript + Vite + React Router + Context API (`localhost:5173`)
+- **Frontend:** React + TypeScript + Vite + React Router + Axios + Context API (`localhost:5173`)
 - **Backend:** Node.js + Express + MongoDB (Mongoose) + JWT Auth REST API (`localhost:3000`)
 - **Canlı Yayın:** [https://aydinsari-frontend.vercel.app](https://aydinsari-frontend-sqrszwi4x-ders6.vercel.app)
 - **GitHub:** [https://github.com/aydinsari-hub/web_teknolojileri](https://github.com/aydinsari-hub/web_teknolojileri)
@@ -15,23 +15,28 @@ Bu depo, Web Teknolojileri ve Programlama dersi kapsamında geliştirilen **Kamp
 
 ```text
 kampus-etkinlik/
-├── frontend/                        # React Kullanıcı Arayüzü (Sprint 6 / Vize)
+├── frontend/                        # React Kullanıcı Arayüzü (Sprint 11 · Full-Stack)
 │   ├── src/
+│   │   ├── api/
+│   │   │   ├── client.ts            # Ortak Axios istemcisi, Bearer interceptor & hata yardımcısı
+│   │   │   ├── auth-service.ts      # register, login, getCurrentUser
+│   │   │   └── event-service.ts     # getEvents, getUpcomingEvents, getEventById, create, update, delete
 │   │   ├── components/
-│   │   │   ├── layout/              # Header, Navigation, Footer
+│   │   │   ├── layout/              # Header, Navigation, Footer, ProtectedRoute
 │   │   │   ├── events/              # EventCard, EventList, EventFilter, EventDetail
-│   │   │   └── forms/               # EventForm (ortak form)
+│   │   │   └── forms/               # EventForm (ortak form, çift tıklama koruması)
 │   │   ├── context/
-│   │   │   └── EventsContext.tsx    # Context API durum yönetimi
-│   │   ├── pages/                   # 10 Sayfa Bileşeni
-│   │   ├── data/events.ts
-│   │   ├── types/campus-event.ts
-│   │   ├── utils/                   # filter-events, format-date, validate-event
+│   │   │   ├── AuthContext.tsx      # Kullanıcı oturumu, localStorage token & /auth/me yenileme
+│   │   │   └── EventsContext.tsx    # API tabanlı etkinlik durumu yönetimi
+│   │   ├── pages/                   # 10 Sayfa Bileşeni (Yükleniyor / Hata / Boş durumları)
+│   │   ├── types/campus-event.ts    # _id, owner, User, EventPayload tipleri
+│   │   ├── utils/                   # filter-events, format-date (GG-AA-YYYY <-> YYYY-AA-GG), validate-event
 │   │   ├── App.tsx & App.css
 │   │   └── main.tsx
+│   ├── .env.example                 # VITE_API_BASE_URL şablonu
 │   └── package.json
 │
-├── backend/                         # Express + MongoDB + JWT REST API (Sprint 7–10)
+├── backend/                         # Express + MongoDB + JWT REST API (Sprint 7–11)
 │   ├── src/
 │   │   ├── config/
 │   │   │   └── database.js          # MongoDB (Mongoose) bağlantı modülü
@@ -51,7 +56,7 @@ kampus-etkinlik/
 │   │   │   ├── auth-routes.js       # /auth/register, /auth/login, /auth/me
 │   │   │   └── event-routes.js      # /events rotaları (POST/PATCH/DELETE korumalı)
 │   │   ├── seed.js                  # Seed kullanıcısı + 6 etkinlik tohumlama scripti
-│   │   ├── app.js                   # Express uygulaması, 404 ve hata middleware'i
+│   │   ├── app.js                   # Express uygulaması, CORS_ORIGIN, 404 ve hata middleware'i
 │   │   └── server.js                # JWT_SECRET kontrolü, DB bağlantısı ve port dinleyici
 │   ├── requests/
 │   │   ├── kampus-api.json          # Postman test koleksiyonu (27 istek, 52 test)
@@ -70,25 +75,28 @@ kampus-etkinlik/
 
 ## 🚀 Kurulum ve Çalıştırma
 
-### 1. Frontend (Ön Yüz)
-```bash
-npm run dev
-```
-
-### 2. Backend (Arka Yüz / MongoDB & JWT REST API)
-`backend/.env` dosyasına `PORT`, `MONGODB_URI`, `JWT_SECRET` ve `JWT_EXPIRES_IN` bilgilerinizi ekledikten sonra:
+### 1. Backend (Arka Yüz / MongoDB & JWT REST API)
+`backend/.env` dosyasına `PORT`, `MONGODB_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN` ve `CORS_ORIGIN` değerlerini ekledikten sonra:
 
 ```bash
 # Veritabanını 1 seed kullanıcısı ve 6 özgün etkinlikle doldurun
 npm run backend:seed
 
-# Backend geliştirme sunucusunu başlatın (http://localhost:3000)
+# Backend sunucusunu başlatın (http://localhost:3000)
 npm run backend:dev
+```
+
+### 2. Frontend (Ön Yüz / React + Axios)
+`frontend/.env` dosyasına `VITE_API_BASE_URL=http://localhost:3000` değerini ekledikten sonra:
+
+```bash
+# Frontend geliştirme sunucusunu başlatın (http://localhost:5173)
+npm run dev
 ```
 
 ---
 
-## 📡 Backend REST API Sözleşmesi (Sprint 10)
+## 📡 Backend REST API Sözleşmesi
 
 Tarih formatı tüm etkinlik uç noktalarda `"GG-AA-YYYY"` şeklindedir.
 
