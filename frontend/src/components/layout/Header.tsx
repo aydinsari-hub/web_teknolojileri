@@ -12,7 +12,7 @@ const pageMeta = [
   {
     path: "/events",
     title: "Tüm Etkinlikler",
-    text: "Ekim ayında kampüste düzenlenen etkinlikler.",
+    text: "Kampüste düzenlenen tüm etkinlikler.",
   },
   { path: "/admin", title: "Etkinlik Yönetimi" },
   { path: "/admin/new", title: "Etkinlik Ekle" },
@@ -23,14 +23,24 @@ const pageMeta = [
 
 export default function Header() {
   const { pathname } = useLocation();
-  const { events } = useEvents();
+  const { events, loading, error } = useEvents();
 
   const eventMatch =
     matchPath("/events/:id", pathname) ?? matchPath("/admin/:id/edit", pathname);
-  const event = eventMatch ? findEventById(events, eventMatch.params.id ?? "") : undefined;
+  const event = eventMatch
+    ? findEventById(events, eventMatch.params.id ?? "")
+    : undefined;
 
   const routeMeta = pageMeta.find((item) => matchPath(item.path, pathname));
-  const title = event ? event.title : routeMeta ? routeMeta.title : "Sayfa Bulunamadı";
+  const title = event
+    ? event.title
+    : eventMatch && (loading || Boolean(error))
+      ? "Etkinlik Detayı"
+      : eventMatch
+        ? "Etkinlik Bulunamadı"
+        : routeMeta
+          ? routeMeta.title
+          : "Sayfa Bulunamadı";
   const text = event ? `${event.category} · ${event.location}` : routeMeta?.text;
 
   useEffect(() => {
